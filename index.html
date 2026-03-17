@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Burnett Specialists — Email Performance</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+<style>
+:root{
+  --navy:#1B3A6B;--navy-l:#2a4f8f;--navy-pale:#e8edf5;--navy-faint:#f2f5fa;
+  --red:#C8372D;--red-l:#fdf0ef;
+  --gold:#B8860B;--gold-l:#fdf8ec;
+  --bg:#f3f5f8;--white:#ffffff;
+  --border:#dde2ea;--border2:#c8d0dc;
+  --text:#1a2332;--muted:#6b7a94;--light:#9aa3b2;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* HEADER */
+.header{background:var(--navy);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:58px;position:sticky;top:0;z-index:200;box-shadow:0 2px 10px rgba(27,58,107,.2);}
+.logo{font-size:15px;font-weight:700;color:#fff;}
+.logo em{color:#e8a030;font-style:normal;}
+.header-right{display:flex;align-items:center;gap:12px;}
+.hdate{font-size:11px;color:rgba(255,255,255,.4);font-family:'DM Mono',monospace;}
+.static-badge{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:4px;padding:3px 9px;font-size:10px;color:rgba(255,255,255,.55);font-family:'DM Mono',monospace;letter-spacing:.8px;}
+
+.main{padding:22px 32px;max-width:1300px;margin:0 auto;}
+
+/* NOTICE */
+.notice{background:var(--gold-l);border:1px solid rgba(184,134,11,.25);border-left:3px solid var(--gold);border-radius:6px;padding:9px 14px;margin-bottom:18px;font-size:12px;color:#7a5c10;display:flex;align-items:center;gap:8px;}
+
+/* PERIOD TOGGLE */
+.period-bar{display:flex;align-items:center;justify-content:center;margin-bottom:20px;}
+.period-btn{padding:9px 32px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;border:1.5px solid var(--border2);cursor:pointer;background:var(--white);color:var(--muted);transition:all .18s;}
+.period-btn:first-child{border-radius:8px 0 0 8px;border-right:none;}
+.period-btn:last-child{border-radius:0 8px 8px 0;}
+.period-btn.active{background:var(--navy);color:#fff;border-color:var(--navy);z-index:1;}
+.period-btn:hover:not(.active){background:var(--navy-pale);color:var(--navy);}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px;}
+.scard{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:14px 16px;border-top:3px solid var(--ac,var(--border));}
+.slabel{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:600;margin-bottom:7px;}
+.sval{font-family:'DM Mono',monospace;font-size:23px;font-weight:500;line-height:1;}
+
+/* PANELS */
+.panel{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:20px 22px;margin-bottom:20px;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.ptitle{font-size:14px;font-weight:600;color:var(--navy);}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--muted);}
+.li{display:flex;align-items:center;gap:5px;}
+.ldot{width:8px;height:8px;border-radius:2px;flex-shrink:0;}
+.chart-wrap{position:relative;width:100%;}
+.cfooter{font-family:'DM Mono',monospace;font-size:10px;color:var(--light);margin-top:10px;}
+
+/* SORT PILLS */
+.spills{display:flex;gap:6px;align-items:center;}
+.spill{font-size:11px;font-weight:500;padding:4px 12px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;transition:all .15s;}
+.spill:hover{background:var(--navy-pale);color:var(--navy);border-color:var(--navy-l);}
+.spill.ao{background:var(--navy-pale);border-color:var(--navy);color:var(--navy);}
+.spill.ar{background:var(--red-l);border-color:var(--red);color:var(--red);}
+.spill.ab{background:var(--gold-l);border-color:var(--gold);color:var(--gold);}
+.slim{font-size:11px;color:var(--muted);}
+
+/* SENDER CARDS */
+.sender-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:6px;}
+.sender-card{background:var(--navy-faint);border:1px solid var(--border);border-radius:9px;padding:14px 16px;}
+.sender-name{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sender-email{font-size:10px;color:var(--muted);margin-bottom:10px;font-family:'DM Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sender-metrics{display:flex;gap:14px;margin-bottom:10px;}
+.sm-label{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-bottom:3px;}
+.sm-val{font-family:'DM Mono',monospace;font-size:17px;font-weight:500;line-height:1;}
+.sbar-row{display:flex;align-items:center;gap:7px;margin-bottom:5px;}
+.sbar-label{font-size:10px;color:var(--muted);width:40px;text-align:right;flex-shrink:0;}
+.sbar-track{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.sbar-fill{height:100%;border-radius:3px;}
+.sbar-pct{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;min-width:36px;}
+
+/* SEQUENCE TABLE */
+.seq-table{width:100%;border-collapse:collapse;font-size:12.5px;}
+.seq-table th{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:600;padding:9px 12px;text-align:left;border-bottom:2px solid var(--border2);background:var(--bg);white-space:nowrap;}
+.seq-table th.r{text-align:right;}
+.seq-table td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.seq-table tr:last-child td{border-bottom:none;}
+.seq-table tr:hover td{background:var(--navy-faint);}
+.seq-rank{font-family:'DM Mono',monospace;font-size:11px;color:var(--light);}
+.seq-name{font-size:12.5px;font-weight:500;color:var(--text);}
+.seq-num{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);text-align:right;}
+.pct-cell{text-align:right;}
+.pct-wrap{display:flex;align-items:center;gap:7px;justify-content:flex-end;}
+.pct-bar-track{width:60px;height:5px;background:var(--border);border-radius:3px;overflow:hidden;flex-shrink:0;}
+.pct-bar-fill{height:100%;border-radius:3px;}
+.pct-val{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;min-width:40px;text-align:right;}
+.rank-badge{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:10px;font-weight:700;font-family:'DM Mono',monospace;}
+.r1{background:#fef3c7;color:#92400e;}
+.r2{background:#f1f5f9;color:#475569;}
+.r3{background:#fef3c7;color:#b45309;}
+
+/* TOP 15 TABLE */
+.top-table{width:100%;border-collapse:collapse;font-size:12.5px;}
+.top-table th{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:600;padding:9px 12px;text-align:left;border-bottom:2px solid var(--border2);background:var(--bg);}
+.top-table th.r{text-align:right;}
+.top-table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.top-table tr:last-child td{border-bottom:none;}
+.top-table tr:hover td{background:var(--navy-faint);}
+.rnum{font-family:'DM Mono',monospace;font-size:11px;color:var(--light);}
+.subj{font-size:12px;line-height:1.4;max-width:240px;}
+.sbadge{display:inline-flex;align-items:center;font-size:10px;font-weight:500;padding:3px 8px;border-radius:4px;border:1px solid;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;}
+.mval{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;}
+.bar-row{display:flex;align-items:center;gap:6px;justify-content:flex-end;}
+.bar-track{width:46px;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.bar-fill-t{height:100%;border-radius:2px;}
+
+/* HMG SECTION */
+.hmg-toggle-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px 24px;background:var(--white);border:1.5px solid var(--border2);border-radius:10px;cursor:pointer;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:var(--navy);margin-bottom:20px;transition:all .2s;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+.hmg-toggle-btn:hover{background:var(--navy-pale);border-color:var(--navy);}
+.hmg-toggle-btn.open{background:var(--navy);color:#fff;border-color:var(--navy);}
+.hmg-toggle-btn .hmg-arrow{font-size:11px;transition:transform .25s;}
+.hmg-toggle-btn.open .hmg-arrow{transform:rotate(180deg);}
+.hmg-section{display:none;margin-bottom:20px;}
+.hmg-section.visible{display:block;}
+.hmg-header{background:linear-gradient(135deg,#1B3A6B 0%,#2a4f8f 100%);border-radius:10px;padding:16px 22px;margin-bottom:16px;display:flex;align-items:center;gap:14px;}
+.hmg-header-icon{font-size:20px;}
+.hmg-header-text h3{font-size:15px;font-weight:700;color:#fff;margin-bottom:2px;}
+.hmg-header-text p{font-size:11px;color:rgba(255,255,255,.6);}
+.hmg-badge{background:rgba(232,160,48,.25);border:1px solid rgba(232,160,48,.5);border-radius:4px;padding:3px 9px;font-size:10px;color:#e8a030;font-family:'DM Mono',monospace;letter-spacing:.8px;margin-left:auto;}
+
+/* OUTCOMES — pure HTML bars */
+.outcome-wrap{display:flex;gap:0;align-items:stretch;height:260px;padding:0 8px;}
+.outcome-col{flex:1;display:flex;flex-direction:column;align-items:center;padding:0 6px;position:relative;}
+.outcome-col-top{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:8px;min-height:44px;justify-content:flex-end;}
+.outcome-pct-pill{background:var(--bg);border:1px solid var(--border2);border-radius:10px;padding:2px 8px;font-family:'DM Mono',monospace;font-size:11px;font-weight:400;color:var(--muted);line-height:1.4;}
+.outcome-count-txt{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);}
+.outcome-bar-area{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;}
+.outcome-bar-outer{width:68%;position:relative;border-radius:3px 3px 0 0;overflow:hidden;}
+.outcome-bar-light{width:100%;background:#dde8f5;border-radius:3px 3px 0 0;}
+.outcome-bar-dark{width:100%;background:#1B3A6B;border-radius:3px 3px 0 0;position:absolute;bottom:0;left:0;}
+.outcome-x-lbl{font-size:10.5px;color:var(--muted);text-align:center;margin-top:8px;line-height:1.3;min-height:30px;display:flex;align-items:flex-start;justify-content:center;}
+
+/* TREND CHART */
+.hmg-trend-wrap{position:relative;width:100%;height:280px;}
+
+/* TWO COL TABLES */
+.hmg-two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:700px){.hmg-two-col{grid-template-columns:1fr;}}
+.hmg-mini-table{width:100%;border-collapse:collapse;font-size:12px;}
+.hmg-mini-table th{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;font-weight:600;padding:7px 10px;text-align:left;border-bottom:1.5px solid var(--border2);background:var(--bg);}
+.hmg-mini-table th.r{text-align:right;}
+.hmg-mini-table td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle;font-size:12px;}
+.hmg-mini-table tr:last-child td{border-bottom:none;}
+.hmg-mini-table tr:hover td{background:var(--navy-faint);}
+.hmg-rank{font-family:'DM Mono',monospace;font-size:11px;color:var(--light);}
+.hmg-num{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;text-align:right;color:var(--navy);}
+
+/* seq badge colors */
+.s0{color:#374151;border-color:#d1d5db;background:#f9fafb;}
+.s1{color:#be185d;border-color:#fbcfe8;background:#fdf2f8;}
+.s2{color:#5b21b6;border-color:#ddd6fe;background:#f5f3ff;}
+.s3{color:#be185d;border-color:#fbcfe8;background:#fdf2f8;}
+.s4{color:#9d174d;border-color:#fbcfe8;background:#fff1f2;}
+.s5{color:#9d174d;border-color:#fbcfe8;background:#fff1f2;}
+.s6{color:#047857;border-color:#a7f3d0;background:#ecfdf5;}
+.s7{color:#047857;border-color:#a7f3d0;background:#ecfdf5;}
+.s8{color:#047857;border-color:#a7f3d0;background:#ecfdf5;}
+.s9{color:#1d4ed8;border-color:#bfdbfe;background:#eff6ff;}
+.s10{color:#0e7490;border-color:#a5f3fc;background:#ecfeff;}
+.s11{color:#0e7490;border-color:#a5f3fc;background:#ecfeff;}
+.s12{color:#86198f;border-color:#f0abfc;background:#fdf4ff;}
+.s13{color:#b45309;border-color:#fde68a;background:#fffbeb;}
+.s14{color:#b45309;border-color:#fde68a;background:#fffbeb;}
+.s15{color:#c2410c;border-color:#fed7aa;background:#fff7ed;}
+.s16{color:#0369a1;border-color:#bae6fd;background:#f0f9ff;}
+.s19{color:#3d7a0e;border-color:#d9f99d;background:#f7fee7;}
+.s20{color:#c2410c;border-color:#fed7aa;background:#fff7ed;}
+.s21{color:#C8372D;border-color:#f5b8b5;background:#fdf0ef;}
+.s22{color:#065f46;border-color:#a7f3d0;background:#ecfdf5;}
+.s23{color:#C8372D;border-color:#f5b8b5;background:#fdf0ef;}
+.s26{color:#7c3aed;border-color:#ddd6fe;background:#f5f3ff;}
+.s27{color:#3730a3;border-color:#c7d2fe;background:#eef2ff;}
+.s28{color:#0369a1;border-color:#bae6fd;background:#f0f9ff;}
+.s29{color:#c2410c;border-color:#fed7aa;background:#fff7ed;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">BURNETT <em>SPECIALISTS</em>&nbsp; <span style="font-weight:400;font-size:13px;color:rgba(255,255,255,.55);">— Email Performance Report</span></div>
+  <div class="header-right">
+    <span class="hdate" id="hdate"></span>
+    <div class="static-badge">STATIC REPORT</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="notice"><span>This is a <strong>static report</strong> — data does not update in real time. Re-export data to refresh.</span></div>
+
+  <!-- SHARED PERIOD TOGGLE -->
+  <div class="period-bar">
+    <button class="period-btn active" id="btn30" onclick="setPeriod('30')">Last 30 days</button>
+    <button class="period-btn" id="btn90" onclick="setPeriod('90')">Last 90 days</button>
+  </div>
+
+  <!-- GLOBAL STATS -->
+  <div class="stats">
+    <div class="scard" style="--ac:var(--navy)"><div class="slabel">Total Sent</div><div class="sval" style="color:var(--navy)" id="sSent">—</div></div>
+    <div class="scard" style="--ac:var(--navy)"><div class="slabel">Avg Open Rate</div><div class="sval" style="color:var(--navy)" id="sOpen">—</div></div>
+    <div class="scard" style="--ac:var(--red)"><div class="slabel">Avg Reply Rate</div><div class="sval" style="color:var(--red)" id="sReply">—</div></div>
+    <div class="scard" style="--ac:var(--gold)"><div class="slabel">Active Sequences</div><div class="sval" style="color:var(--gold)" id="sSeq">—</div></div>
+  </div>
+
+  <!-- ① SENDER PERFORMANCE -->
+  <div class="panel">
+    <div class="ph">
+      <div class="ptitle">Performance by Sender</div>
+      <div class="legend">
+        <div class="li"><div class="ldot" style="background:var(--navy)"></div>Open rate</div>
+        <div class="li"><div class="ldot" style="background:var(--red)"></div>Reply rate</div>
+      </div>
+    </div>
+    <div class="sender-grid" id="senderGrid"></div>
+    <div class="cfooter" id="senderFooter"></div>
+  </div>
+
+  <!-- ② SEQUENCE PERFORMANCE TABLE -->
+  <div class="panel">
+    <div class="ph">
+      <div class="ptitle">Performance by Sequence</div>
+      <div class="spills">
+        <span class="slim">Sort by</span>
+        <button class="spill ao" id="sqO" onclick="setSeqSort('open')">Open rate</button>
+        <button class="spill" id="sqR" onclick="setSeqSort('reply')">Reply rate</button>
+        <button class="spill" id="sqS" onclick="setSeqSort('sent')">Volume</button>
+      </div>
+    </div>
+    <table class="seq-table">
+      <thead>
+        <tr>
+          <th style="width:28px">#</th>
+          <th>Sequence</th>
+          <th class="r">Sent</th>
+          <th class="r">Opened</th>
+          <th class="r">Replied</th>
+          <th class="r" style="min-width:130px">Open rate</th>
+          <th class="r" style="min-width:130px">Reply rate</th>
+        </tr>
+      </thead>
+      <tbody id="seqBody"></tbody>
+    </table>
+    <div class="cfooter" id="seqFooter"></div>
+  </div>
+
+  <!-- ③ TEMPLATE CHART -->
+  <div class="panel">
+    <div class="ph">
+      <div class="ptitle">Open & Reply Rates — All Templates</div>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <div class="legend">
+          <div class="li"><div class="ldot" style="background:var(--navy)"></div>% opened</div>
+          <div class="li"><div class="ldot" style="background:var(--red)"></div>% replied</div>
+        </div>
+        <div class="spills">
+          <span class="slim">Sort</span>
+          <button class="spill ao" id="csB" onclick="setCS('both')">Open+Reply</button>
+          <button class="spill" id="csO" onclick="setCS('open')">Open rate</button>
+          <button class="spill" id="csR" onclick="setCS('reply')">Reply rate</button>
+        </div>
+      </div>
+    </div>
+    <div class="chart-wrap" id="chartWrap"><canvas id="eChart"></canvas></div>
+    <div class="cfooter" id="cfooter"></div>
+  </div>
+
+  <!-- ④ TOP 15 SUBJECT × SEQUENCE -->
+  <div class="panel">
+    <div class="ph">
+      <div class="ptitle">Top 15 — Subject × Sequence</div>
+      <div class="spills">
+        <span class="slim">Sort by</span>
+        <button class="spill ao" id="t15O" onclick="setT15('open')">Open rate</button>
+        <button class="spill" id="t15R" onclick="setT15('reply')">Reply rate</button>
+        <button class="spill" id="t15B" onclick="setT15('both')">Combined</button>
+      </div>
+    </div>
+    <table class="top-table">
+      <thead>
+        <tr>
+          <th style="width:26px">#</th>
+          <th>Subject line</th>
+          <th>Sequence</th>
+          <th class="r">Sent</th>
+          <th class="r">Open rate</th>
+          <th class="r">Reply rate</th>
+        </tr>
+      </thead>
+      <tbody id="t15body"></tbody>
+    </table>
+  </div>
+
+  <!-- ⑤ HMG SEQUENCES SECTION -->
+  <button class="hmg-toggle-btn" id="hmgToggleBtn" onclick="toggleHMG()">
+    <span>{HMG} Sequences — Deep Dive</span>
+    <span style="font-size:11px;font-weight:400;color:inherit;opacity:.7;">Last 30 days · Click to expand</span>
+    <span class="hmg-arrow">▼</span>
+  </button>
+
+  <div class="hmg-section" id="hmgSection">
+
+    <div class="hmg-header">
+      <div class="hmg-header-text">
+        <h3>{HMG} Sequences Performance</h3>
+        <p>Email outcomes, trends, and engagement — Last 30 days (static snapshot)</p>
+      </div>
+      <span class="hmg-badge">LAST 30 DAYS</span>
+    </div>
+
+    <!-- MONTHLY RECAP -->
+    <div class="panel" style="border-left:3px solid var(--navy);margin-bottom:20px;">
+      <div class="ph" style="margin-bottom:14px;">
+        <div class="ptitle">Monthly Recap — {HMG} Sequences</div>
+        <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.5px;">March 2026</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--navy);flex-shrink:0;margin-top:5px;"></div>
+          <div style="font-size:13px;color:var(--text);line-height:1.6;">Content was created for the three sequences and the two scripts agreed upon for the new quarter.</div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--navy);flex-shrink:0;margin-top:5px;"></div>
+          <div style="font-size:13px;color:var(--text);line-height:1.6;">Content was sent for approval. Molly suggested reducing the number of emails per sequence — the adjustment was made and approved.</div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--navy);flex-shrink:0;margin-top:5px;"></div>
+          <div style="font-size:13px;color:var(--text);line-height:1.6;">All 3 campaigns were launched last week.</div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--navy);flex-shrink:0;margin-top:5px;"></div>
+          <div style="font-size:13px;color:var(--text);line-height:1.6;">Campaigns were updated on Friday to align with the Loom.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMAIL OUTCOMES — pure HTML bars -->
+    <div class="panel">
+      <div class="ph">
+        <div class="ptitle">Email Outcomes — {HMG} Sequences</div>
+        <span style="font-size:11px;color:var(--muted);">Last 30 days · 1,052 emails sent</span>
+      </div>
+      <div class="outcome-wrap">
+        <!-- Sent -->
+        <div class="outcome-col">
+          <div class="outcome-col-top"><div class="outcome-pct-pill">100%</div><div class="outcome-count-txt">1,052</div></div>
+          <div class="outcome-bar-area"><div class="outcome-bar-outer" style="height:100%"><div class="outcome-bar-dark" style="height:100%"></div></div></div>
+          <div class="outcome-x-lbl"># Emails sent</div>
+        </div>
+        <!-- Delivered -->
+        <div class="outcome-col">
+          <div class="outcome-col-top"><div class="outcome-pct-pill">99%</div><div class="outcome-count-txt">1,042</div></div>
+          <div class="outcome-bar-area"><div class="outcome-bar-outer" style="height:100%"><div class="outcome-bar-dark" style="height:99%"></div></div></div>
+          <div class="outcome-x-lbl"># Emails delivered</div>
+        </div>
+        <!-- Opened -->
+        <div class="outcome-col">
+          <div class="outcome-col-top"><div class="outcome-pct-pill">10%</div><div class="outcome-count-txt">99</div></div>
+          <div class="outcome-bar-area">
+            <div class="outcome-bar-outer" style="height:100%">
+              <div class="outcome-bar-light" style="height:100%;position:absolute;top:0;left:0;border-radius:3px 3px 0 0;"></div>
+              <div class="outcome-bar-dark" style="height:10%"></div>
+            </div>
+          </div>
+          <div class="outcome-x-lbl"># Emails opened</div>
+        </div>
+        <!-- Clicked -->
+        <div class="outcome-col">
+          <div class="outcome-col-top"><div class="outcome-pct-pill">1%</div><div class="outcome-count-txt">10</div></div>
+          <div class="outcome-bar-area">
+            <div class="outcome-bar-outer" style="height:100%">
+              <div class="outcome-bar-light" style="height:100%;position:absolute;top:0;left:0;border-radius:3px 3px 0 0;"></div>
+              <div class="outcome-bar-dark" style="height:1%"></div>
+            </div>
+          </div>
+          <div class="outcome-x-lbl"># Emails clicked</div>
+        </div>
+        <!-- Replied -->
+        <div class="outcome-col">
+          <div class="outcome-col-top"><div class="outcome-pct-pill">0.19%</div><div class="outcome-count-txt">2</div></div>
+          <div class="outcome-bar-area">
+            <div class="outcome-bar-outer" style="height:100%">
+              <div class="outcome-bar-light" style="height:100%;position:absolute;top:0;left:0;border-radius:3px 3px 0 0;"></div>
+              <div class="outcome-bar-dark" style="height:0.5%;min-height:3px"></div>
+            </div>
+          </div>
+          <div class="outcome-x-lbl"># Emails replied</div>
+        </div>
+        <!-- Unsubscribed -->
+        <div class="outcome-col">
+          <div class="outcome-col-top"><div class="outcome-pct-pill">0.19%</div><div class="outcome-count-txt">2</div></div>
+          <div class="outcome-bar-area">
+            <div class="outcome-bar-outer" style="height:100%">
+              <div class="outcome-bar-light" style="height:100%;position:absolute;top:0;left:0;border-radius:3px 3px 0 0;"></div>
+              <div class="outcome-bar-dark" style="height:0.5%;min-height:3px"></div>
+            </div>
+          </div>
+          <div class="outcome-x-lbl"># Emails unsubscribed</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TREND CHART — Rate % -->
+    <div class="panel">
+      <div class="ph">
+        <div class="ptitle">Monthly Engagement Rates — {HMG} Sequences</div>
+        <div class="legend">
+          <div class="li"><div class="ldot" style="background:rgba(100,149,210,0.85)"></div>Open rate %</div>
+          <div class="li"><div class="ldot" style="background:rgba(32,178,140,0.8)"></div>Click rate %</div>
+          <div class="li"><div class="ldot" style="background:rgba(27,58,107,0.8)"></div>Reply rate %</div>
+        </div>
+      </div>
+      <div class="hmg-trend-wrap"><canvas id="hmgTrendChart"></canvas></div>
+      <div class="cfooter">Rates calculated as % of emails sent per month · Sep–Oct 2025 excluded (0 sends)</div>
+    </div>
+
+    <!-- TWO TABLES: Companies + Titles -->
+    <div class="hmg-two-col" style="margin-bottom:16px;">
+      <div class="panel" style="margin-bottom:0">
+        <div class="ph" style="margin-bottom:14px"><div class="ptitle">Top Companies — Emails Opened</div></div>
+        <table class="hmg-mini-table">
+          <thead><tr><th style="width:24px">#</th><th>Account</th><th class="r">Opened</th></tr></thead>
+          <tbody>
+            <tr><td class="hmg-rank">1</td><td>EXMAR OFFSHORE COMPANY</td><td class="hmg-num">3</td></tr>
+            <tr><td class="hmg-rank">2</td><td>Western LNG LLC</td><td class="hmg-num">3</td></tr>
+            <tr><td class="hmg-rank">3</td><td>Waterstone Mortgage Corporation</td><td class="hmg-num">3</td></tr>
+            <tr><td class="hmg-rank">4</td><td>TPS Thayer CPA Firm</td><td class="hmg-num">3</td></tr>
+            <tr><td class="hmg-rank">5</td><td>Attivo Partners</td><td class="hmg-num">3</td></tr>
+            <tr><td class="hmg-rank">6</td><td>Constellation Industries</td><td class="hmg-num">2</td></tr>
+            <tr><td class="hmg-rank">7</td><td>SPD Construction, LLC</td><td class="hmg-num">2</td></tr>
+            <tr><td class="hmg-rank">8</td><td>The Dinerstein Companies</td><td class="hmg-num">2</td></tr>
+            <tr><td class="hmg-rank">9</td><td>Allied Outdoor Solutions</td><td class="hmg-num">2</td></tr>
+            <tr><td class="hmg-rank">10</td><td>Arctic Testing &amp; Inspection</td><td class="hmg-num">2</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel" style="margin-bottom:0">
+        <div class="ph" style="margin-bottom:14px"><div class="ptitle">Most Engaged Contact Titles</div></div>
+        <table class="hmg-mini-table">
+          <thead><tr><th style="width:24px">#</th><th>Title</th><th class="r">Opened</th></tr></thead>
+          <tbody>
+            <tr><td class="hmg-rank">1</td><td>Controller</td><td class="hmg-num">16</td></tr>
+            <tr><td class="hmg-rank">2</td><td>CFO</td><td class="hmg-num">15</td></tr>
+            <tr><td class="hmg-rank">3</td><td>HR Manager</td><td class="hmg-num">8</td></tr>
+            <tr><td class="hmg-rank">4</td><td>Accounting Manager</td><td class="hmg-num">6</td></tr>
+            <tr><td class="hmg-rank">5</td><td>Senior Director Finance</td><td class="hmg-num">3</td></tr>
+            <tr><td class="hmg-rank">6</td><td>Financial Controller</td><td class="hmg-num">3</td></tr>
+            <tr><td class="hmg-rank">7</td><td>Assistant Controller</td><td class="hmg-num">3</td></tr>
+            <tr><td class="hmg-rank">8</td><td>Talent Acquisition</td><td class="hmg-num">2</td></tr>
+            <tr><td class="hmg-rank">9</td><td>Sr. Manager Corporate Accounting</td><td class="hmg-num">2</td></tr>
+            <tr><td class="hmg-rank">10</td><td>Senior Document Controller</td><td class="hmg-num">2</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- WEBSITE VISITORS TABLE -->
+    <div class="panel">
+      <div class="ph" style="margin-bottom:14px"><div class="ptitle">Top 10 Companies — Website Visitors</div></div>
+      <table class="hmg-mini-table">
+        <thead><tr><th style="width:24px">#</th><th>Company</th><th class="r">Visitors</th></tr></thead>
+        <tbody>
+          <tr><td class="hmg-rank">1</td><td>20North Inc.</td><td class="hmg-num">356</td></tr>
+          <tr><td class="hmg-rank">2</td><td>[Deleted Organization]</td><td class="hmg-num">162</td></tr>
+          <tr><td class="hmg-rank">3</td><td>Acumen | Business &amp; Consulting Club, TISS</td><td class="hmg-num">94</td></tr>
+          <tr><td class="hmg-rank">4</td><td>Claim Assist Technologies, LLC</td><td class="hmg-num">85</td></tr>
+          <tr><td class="hmg-rank">5</td><td>Museum of Fine Arts, Houston</td><td class="hmg-num">70</td></tr>
+          <tr><td class="hmg-rank">6</td><td>Plug In America</td><td class="hmg-num">64</td></tr>
+          <tr><td class="hmg-rank">7</td><td>Martha's Vineyard Bank</td><td class="hmg-num">54</td></tr>
+          <tr><td class="hmg-rank">8</td><td>Quanta Services, Inc.</td><td class="hmg-num">45</td></tr>
+          <tr><td class="hmg-rank">9</td><td>Targa Resources</td><td class="hmg-num">45</td></tr>
+          <tr><td class="hmg-rank">10</td><td>Render</td><td class="hmg-num">42</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- REPLIES INTEL -->
+    <div class="panel" style="border-left:3px solid var(--navy);">
+      <div class="ph" style="margin-bottom:14px;">
+        <div class="ptitle">Replies — {HMG} Sequences (Last 30 days)</div>
+        <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);">2 replies · 2 not interested</span>
+      </div>
+
+      <!-- Robin Bosch -->
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:16px 18px;margin-bottom:12px;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <div style="font-size:13px;font-weight:600;color:var(--text);">Robin Bosch</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">Received <strong>7 touchpoints</strong> · Replied: <span style="color:var(--red);font-weight:600;">Not interested</span></div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span style="background:var(--red-l);border:1px solid rgba(200,55,45,.2);border-radius:4px;padding:3px 9px;font-size:10px;font-weight:600;color:var(--red);font-family:'DM Mono',monospace;">NOT INTERESTED</span>
+            <span style="background:var(--navy-pale);border:1px solid rgba(27,58,107,.2);border-radius:4px;padding:3px 9px;font-size:10px;font-weight:600;color:var(--navy);font-family:'DM Mono',monospace;">7 TOUCHPOINTS</span>
+          </div>
+        </div>
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:6px;padding:10px 14px;font-size:12px;color:var(--muted);line-height:1.6;">
+          <strong style="color:var(--text);">Status:</strong> Kristina followed up with this lead personally after the sequence completed. Robin confirmed she is not interested at this time.
+          <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);display:flex;align-items:center;gap:6px;">
+            <span style="font-size:10px;background:#fef3c7;border:1px solid #fde68a;border-radius:4px;padding:2px 7px;color:#92400e;font-weight:600;">ACTION</span>
+            <span style="font-size:11px;color:var(--muted);">Mark as disqualified · No further outreach needed at this time.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wendi House -->
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:16px 18px;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <div style="font-size:13px;font-weight:600;color:var(--text);">Wendi House</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">Received <strong>3 touchpoints</strong> · Also received a <strong>candidate reference request</strong></div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span style="background:var(--red-l);border:1px solid rgba(200,55,45,.2);border-radius:4px;padding:3px 9px;font-size:10px;font-weight:600;color:var(--red);font-family:'DM Mono',monospace;">NOT INTERESTED</span>
+            <span style="background:var(--navy-pale);border:1px solid rgba(27,58,107,.2);border-radius:4px;padding:3px 9px;font-size:10px;font-weight:600;color:var(--navy);font-family:'DM Mono',monospace;">3 TOUCHPOINTS</span>
+          </div>
+        </div>
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:6px;padding:10px 14px;font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:8px;">
+          <strong style="color:var(--text);">Context:</strong> Wendi was in the {HMG} sequence and also received a candidate reference request email. It's unknown whether she completed the reference.
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="background:var(--white);border:1px solid #fde68a;border-radius:6px;padding:10px 14px;display:flex;align-items:flex-start;gap:8px;">
+            <span style="font-size:10px;background:#fef3c7;border:1px solid #fde68a;border-radius:4px;padding:2px 7px;color:#92400e;font-weight:600;white-space:nowrap;margin-top:1px;">FOLLOW-UP 1</span>
+            <span style="font-size:12px;color:var(--text);">Check if she completed the candidate reference — reach out directly to confirm.</span>
+          </div>
+          <div style="background:var(--white);border:1px solid rgba(27,58,107,.2);border-radius:6px;padding:10px 14px;display:flex;align-items:flex-start;gap:8px;">
+            <span style="font-size:10px;background:var(--navy-pale);border:1px solid rgba(27,58,107,.2);border-radius:4px;padding:2px 7px;color:var(--navy);font-weight:600;white-space:nowrap;margin-top:1px;">FOLLOW-UP 2</span>
+            <span style="font-size:12px;color:var(--text);">Explore whether her company has any open <strong>Accounting & Finance</strong> roles — good door-opener even after a "not interested" reply.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEQUENCE COMPANIES THAT VISITED THE SITE -->
+    <div class="panel" style="border-left:3px solid var(--gold);">
+      <div class="ph" style="margin-bottom:6px;">
+        <div class="ptitle">Sequence Companies — Website Visitors</div>
+        <span style="font-size:11px;color:var(--muted);">Companies in {HMG} sequences that visited burnettspecialists.com</span>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">These companies are already receiving emails from the sequence — their site visit signals active interest worth prioritizing.</p>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+
+        <!-- Gulf Coast Modification -->
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:16px 18px;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <div style="font-size:13px;font-weight:600;color:var(--text);">Gulf Coast Modification, L.P.</div>
+              <div style="display:flex;gap:6px;margin-top:5px;flex-wrap:wrap;">
+                <span style="background:#fff7ed;border:1px solid #fed7aa;border-radius:4px;padding:2px 8px;font-size:10px;font-weight:500;color:#c2410c;">Oil &amp; Energy</span>
+                <span style="background:var(--navy-pale);border:1px solid rgba(27,58,107,.2);border-radius:4px;padding:2px 8px;font-size:10px;font-weight:500;color:var(--navy);">Houston, TX</span>
+                <span style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:10px;color:var(--muted);">44–200 employees</span>
+                <span style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:10px;color:var(--muted);">~$20.3M revenue</span>
+              </div>
+            </div>
+            <span style="background:var(--gold-l);border:1px solid rgba(184,134,11,.3);border-radius:4px;padding:3px 9px;font-size:10px;font-weight:600;color:var(--gold);font-family:'DM Mono',monospace;white-space:nowrap;">VISITED SITE</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px;">
+            Houston-based industrial valve modification company (founded 2003). Operates a 50,000 sq ft facility. Specializes in oil &amp; gas, refining, chemical, petrochemical, and power industries. Known for 24/7 on-call support and quick delivery.
+          </div>
+          <div style="background:var(--white);border:1px solid var(--border2);border-radius:6px;padding:10px 14px;display:flex;align-items:flex-start;gap:8px;">
+            <span style="font-size:10px;background:var(--navy-pale);border:1px solid rgba(27,58,107,.2);border-radius:4px;padding:2px 7px;color:var(--navy);font-weight:600;white-space:nowrap;margin-top:1px;">CONTACT IN SEQ.</span>
+            <span style="font-size:12px;color:var(--text);"><strong>Mary Nevot</strong> — Accounting Manager · Already receiving {HMG} sequence emails.</span>
+          </div>
+        </div>
+
+        <!-- BELCO -->
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:16px 18px;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <div style="font-size:13px;font-weight:600;color:var(--text);">BELCO (Blanco Electric Ltd Co)</div>
+              <div style="display:flex;gap:6px;margin-top:5px;flex-wrap:wrap;">
+                <span style="background:#fff7ed;border:1px solid #fed7aa;border-radius:4px;padding:2px 8px;font-size:10px;font-weight:500;color:#c2410c;">Construction</span>
+                <span style="background:var(--navy-pale);border:1px solid rgba(27,58,107,.2);border-radius:4px;padding:2px 8px;font-size:10px;font-weight:500;color:var(--navy);">Houston, TX</span>
+                <span style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:10px;color:var(--muted);">Founded 2006</span>
+              </div>
+            </div>
+            <span style="background:var(--gold-l);border:1px solid rgba(184,134,11,.3);border-radius:4px;padding:3px 9px;font-size:10px;font-weight:600;color:var(--gold);font-family:'DM Mono',monospace;white-space:nowrap;">VISITED SITE</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px;">
+            Commercial electrical engineering and contracting company based in Houston. Founded 2006. Operates across Texas in commercial construction projects.
+          </div>
+          <div style="background:var(--white);border:1px solid var(--border2);border-radius:6px;padding:10px 14px;display:flex;align-items:flex-start;gap:8px;">
+            <span style="font-size:10px;background:var(--navy-pale);border:1px solid rgba(27,58,107,.2);border-radius:4px;padding:2px 7px;color:var(--navy);font-weight:600;white-space:nowrap;margin-top:1px;">CONTACT IN SEQ.</span>
+            <span style="font-size:12px;color:var(--text);"><strong>Malissa Lopez</strong> — CFO at BELCO · Already receiving {HMG} sequence emails.</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- OPEN QUESTIONS & NEXT STEPS -->
+    <div class="panel" style="border-left:3px solid var(--border2);margin-top:4px;">
+      <div class="ph" style="margin-bottom:18px;">
+        <div class="ptitle">Open Questions & Next Steps</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px;">
+
+        <!-- Q1 -->
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <div style="font-family:'DM Mono',monospace;font-size:10px;font-weight:600;color:var(--navy);background:var(--navy-pale);border:1px solid rgba(27,58,107,.2);border-radius:4px;padding:2px 8px;white-space:nowrap;">Q1</div>
+            <div style="font-size:13px;font-weight:600;color:var(--text);">What do we do with the sequences that were active last quarter?</div>
+          </div>
+          <p style="font-size:12.5px;color:var(--muted);line-height:1.7;margin-bottom:10px;">Some leads haven't completed those sequences yet, and having them enrolled in two sequences simultaneously is not ideal. Two options to consider:</p>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:11px 14px;display:flex;gap:10px;align-items:flex-start;">
+              <div style="font-family:'DM Mono',monospace;font-size:10px;font-weight:600;color:var(--navy);background:var(--navy-pale);border:1px solid rgba(27,58,107,.15);border-radius:3px;padding:2px 7px;white-space:nowrap;margin-top:1px;">OPTION A</div>
+              <span style="font-size:12.5px;color:var(--text);line-height:1.6;">Remove those leads from the old sequence and enroll them directly in the new one.</span>
+            </div>
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:11px 14px;display:flex;gap:10px;align-items:flex-start;">
+              <div style="font-family:'DM Mono',monospace;font-size:10px;font-weight:600;color:var(--muted);background:var(--bg);border:1px solid var(--border2);border-radius:3px;padding:2px 7px;white-space:nowrap;margin-top:1px;">OPTION B</div>
+              <span style="font-size:12.5px;color:var(--text);line-height:1.6;">Keep the old sequence active until it finishes naturally, but remove the LinkedIn steps to avoid overlap.</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border);"></div>
+
+        <!-- Q2 -->
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <div style="font-family:'DM Mono',monospace;font-size:10px;font-weight:600;color:var(--navy);background:var(--navy-pale);border:1px solid rgba(27,58,107,.2);border-radius:4px;padding:2px 8px;white-space:nowrap;">Q2</div>
+            <div style="font-size:13px;font-weight:600;color:var(--text);">Re-engaging the engaged leads list</div>
+          </div>
+          <p style="font-size:12.5px;color:var(--muted);line-height:1.7;">We've noticed that some replies come after a direct follow-up. For the list of engaged leads — those who have opened our emails or clicked — it would make sense to send a <strong style="color:var(--text);">"Wanted to circle back with you"</strong> email first. If they don't open or respond, they would then be moved into the new sequence.</p>
+        </div>
+
+        <div style="border-top:1px solid var(--border);"></div>
+
+        <!-- Q3 -->
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <div style="font-family:'DM Mono',monospace;font-size:10px;font-weight:600;color:var(--navy);background:var(--navy-pale);border:1px solid rgba(27,58,107,.2);border-radius:4px;padding:2px 8px;white-space:nowrap;">Q3</div>
+            <div style="font-size:13px;font-weight:600;color:var(--text);">How did the credits situation go? Do you need any help with that?</div>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border);"></div>
+
+        <!-- Q4 -->
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <div style="font-family:'DM Mono',monospace;font-size:10px;font-weight:600;color:var(--navy);background:var(--navy-pale);border:1px solid rgba(27,58,107,.2);border-radius:4px;padding:2px 8px;white-space:nowrap;">Q4</div>
+            <div style="font-size:13px;font-weight:600;color:var(--text);">Job Posted automation — cadence and credit usage</div>
+          </div>
+          <p style="font-size:12.5px;color:var(--muted);line-height:1.7;">We plan to run the Job Posted automation every 2 weeks. The goal is to generate around <strong style="color:var(--text);">100 new leads per month</strong> through this automation, which would consume approximately <strong style="color:var(--text);">400–500 credits per month</strong> to run.</p>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- end hmg-section -->
+
+</div>
+
+<script>
+Chart.register(ChartDataLabels);
+
+// ─── SENDER DATA ─────────────────────────────────────────────────────────────
+const SENDERS=[
+  {name:"Burnett Specialists",email:"(overall account)",     d30:{s:9552,o:51,r:51},  d90:{s:17059,o:282,r:125}},
+  {name:"Meredith C.",        email:"meredithc@burnettspecialists.com", d30:{s:2318,o:19,r:19}, d90:{s:5397,o:191,r:57}},
+  {name:"Molly Gutierrez",    email:"Molly Gutierrez",       d30:{s:1223,o:119,r:3},  d90:{s:3199,o:332,r:16}},
+  {name:"Melanie Riley",      email:"Melanie Riley",         d30:{s:87,o:34,r:7},     d90:{s:243,o:88,r:10}},
+  {name:"Lexi Siqueiros",     email:"Lexi Siqueiros",        d30:{s:8,o:0,r:0},       d90:{s:195,o:4,r:4}},
+];
+
+// ─── SEQUENCE DATA ────────────────────────────────────────────────────────────
+const SEQS_90=[
+  {n:"Kylie/Brandy Job Postings",             s:5165,o:138,r:40},
+  {n:"Dallas Accounting Supply Chain",         s:4829,o:68, r:36},
+  {n:"Woodlands Clients Job Postings",         s:3078,o:171,r:39},
+  {n:"{HMG} Blogs",                            s:2402,o:226,r:8},
+  {n:"San Antonio Job Postings",               s:2320,o:20, r:18},
+  {n:"Loryn's Accounting Supply Chain",        s:1525,o:5,  r:5},
+  {n:"Special Education Sourcing",             s:1367,o:2,  r:2},
+  {n:"Texas-wide Job Postings (Jessica)",      s:1259,o:38, r:17},
+  {n:"IT Job Postings",                        s:1031,o:8,  r:8},
+  {n:"Rick's HR Outreach",                     s:716, o:2,  r:2},
+  {n:"Caitlin's IT/Engineering Job Postings",  s:452, o:1,  r:1},
+  {n:"Molly – Accounting Supply Chain",        s:317, o:36, r:1},
+  {n:"Catherine Job Postings",                 s:254, o:7,  r:1},
+  {n:"Molly Accounting – Congrats New Role",   s:243, o:50, r:7},
+  {n:"Melanie – Congrats New Role",            s:240, o:88, r:10},
+  {n:"{HMG} Blogs B Sequence",                 s:226, o:19, r:0},
+  {n:"Austin Accounting Job Postings",         s:191, o:4,  r:4},
+  {n:"Krista's Mortgage Outreach",             s:133, o:5,  r:5},
+  {n:"Construction Jobs",                      s:109, o:1,  r:1},
+  {n:"Kristina NW Clients Job Postings",       s:93,  o:5,  r:5},
+  {n:"Kristina NW – Congrats New Role",        s:65,  o:2,  r:2},
+  {n:"Catherine – Congrats New Role",          s:19,  o:0,  r:0},
+  {n:"Melanie Job Postings",                   s:3,   o:0,  r:0},
+  {n:"{HMG} New Blogs Sequence HR",            s:1,   o:0,  r:0},
+];
+
+const SEQS_30=[
+  {n:"Kylie/Brandy Job Postings",             s:1919,o:10, r:10},
+  {n:"Dallas Accounting Supply Chain",         s:1896,o:6,  r:6},
+  {n:"Loryn's Accounting Supply Chain",        s:1525,o:5,  r:5},
+  {n:"San Antonio Job Postings",               s:1161,o:7,  r:7},
+  {n:"Woodlands Clients Job Postings",         s:1159,o:12, r:12},
+  {n:"IT Job Postings",                        s:1031,o:8,  r:8},
+  {n:"Texas-wide Job Postings (Jessica)",      s:949, o:14, r:14},
+  {n:"Special Education Sourcing",             s:868, o:0,  r:0},
+  {n:"{HMG} Blogs",                            s:835, o:81, r:2},
+  {n:"Rick's HR Outreach",                     s:716, o:2,  r:2},
+  {n:"Caitlin's IT/Engineering Job Postings",  s:452, o:1,  r:1},
+  {n:"{HMG} Blogs B Sequence",                 s:217, o:18, r:0},
+  {n:"Construction Jobs",                      s:109, o:1,  r:1},
+  {n:"Molly Accounting – Congrats New Role",   s:96,  o:17, r:1},
+  {n:"Melanie – Congrats New Role",            s:84,  o:34, r:7},
+  {n:"Molly – Accounting Supply Chain",        s:74,  o:3,  r:0},
+  {n:"Catherine Job Postings",                 s:55,  o:1,  r:1},
+  {n:"Kristina NW – Congrats New Role",        s:26,  o:1,  r:1},
+  {n:"Kristina NW Clients Job Postings",       s:20,  o:2,  r:2},
+  {n:"Austin Accounting Job Postings",         s:8,   o:0,  r:0},
+  {n:"Melanie Job Postings",                   s:3,   o:0,  r:0},
+  {n:"Catherine – Congrats New Role",          s:2,   o:0,  r:0},
+  {n:"{HMG} New Blogs Sequence HR",            s:1,   o:0,  r:0},
+];
+
+// ─── SEQUENCE LABELS (for template badge classes) ─────────────────────────────
+const SEQ=[
+  "LinkedIn Connection Request","Catherine – Congrats New Role",
+  "Texas-wide Job Postings (Jessica)","Catherine Job Postings",
+  "Molly – Accounting Supply Chain","Molly Accounting – Congrats New Role",
+  "Melanie – Congrats New Role","Maggies Accounting – Congrats New Role",
+  "Melanie Job Postings","{HMG} Blogs","Kristina NW Clients Job Postings",
+  "Kristina NW – Congrats New Role","Dallas Accounting Supply Chain",
+  "San Antonio Job Postings","Woodlands Clients Job Postings",
+  "Kylie/Brandy Job Postings","Austin Accounting Job Postings",
+  "Molly (Active Client) – Congrats","Austin PE/VC Job Postings",
+  "{HMG} Blogs B Sequence","Speech Language Pathologist SLP",
+  "Rick's HR Outreach","Special Education Sourcing",
+  "Krista's Mortgage Outreach","Krista's Sr. Accountant Outreach",
+  "Loryn's LI Connection","Loryn's Accounting Supply Chain",
+  "IT Job Postings","Caitlin's IT/Eng Job Postings",
+  "Construction Jobs","{HMG} New Blogs Sequence HR",
+  "{HMG} New Blogs Finance & Acctg Mgrs",
+];
+
+// ─── TEMPLATE DATA ────────────────────────────────────────────────────────────
+const T=[
+  {l:"Re: Follow up",
+   d30:[[2,230,3,3],[4,3,1,0],[14,344,6,6],[13,360,4,4],[15,568,5,5],[12,450,0,0]],
+   d90:[[2,313,19,6],[3,35,4,0],[4,83,16,0],[14,1020,83,20],[13,752,8,8],[15,1445,31,23],[12,1216,28,11]]},
+  {l:"What top Texas employers are doing to hire faster",
+   d30:[[4,22,2,0],[14,357,1,1],[13,368,0,0],[15,564,2,2],[12,262,0,0]],
+   d90:[[3,35,0,0],[4,101,6,0],[14,785,4,2],[13,545,0,0],[15,756,2,2],[12,408,0,0]]},
+  {l:"Looking for a Staffing Partner? HBJ Ranks Us #1",
+   d30:[[21,701,2,2]], d90:[[21,702,2,2]]},
+  {l:"How People Gaps Turn Into Compliance Risk",
+   d30:[[19,38,1,0],[9,37,6,1]], d90:[[19,38,1,0],[9,523,50,3]]},
+  {l:"Are vacancies quietly hurting your reporting accuracy?",
+   d30:[[19,35,6,0]], d90:[[19,41,6,0],[9,488,50,1]]},
+  {l:"The Hidden Cost of Accounting Team Turnover",
+   d30:[[19,11,0,0],[9,163,11,0]], d90:[[19,11,0,0],[9,419,29,1]]},
+  {l:"Congrats on your new role",
+   d30:[[5,57,14,1],[6,44,22,5],[11,26,1,1]], d90:[[5,136,30,4],[6,123,52,6],[11,65,2,2]]},
+  {l:"Wanted to circle back with you",
+   d30:[[5,39,3,0],[6,38,10,1]], d90:[[5,107,20,3],[6,116,34,3]]},
+  {l:"How stable is your finance team, really?",
+   d30:[[9,143,7,0]], d90:[[9,143,7,0]]},
+  {l:"Burnett Specialists | Austin Accounting & Finance Recruiting",
+   d30:[[16,8,0,0]], d90:[[16,191,4,4]]},
+  {l:"Vacancies don't wait for audit season",
+   d30:[[19,39,4,0],[9,43,8,0]], d90:[[19,39,4,0],[9,43,8,0]]},
+  {l:"Great opportunity for Mortgage Loan Originators!",
+   d30:[[23,133,5,5]], d90:[[23,133,5,5]]},
+  {l:"Congrats on the growth at [account]! — Kylie/Brandy",
+   d30:[[15,749,3,3]], d90:[[15,1445,31,23]]},
+  {l:"Congrats on the growth at [account]! — Woodlands",
+   d30:[[14,420,5,5]], d90:[[14,1020,83,20]]},
+  {l:"Congrats on the growth at [account]! — San Antonio",
+   d30:[[13,412,2,2]], d90:[[13,752,8,8]]},
+  {l:"Congrats on the growth at [account]! — IT Postings",
+   d30:[[19,999,8,8]], d90:[[19,999,8,8]]},
+  {l:"Congrats on the growth at [account]! — Dallas",
+   d30:[[12,1151,6,6]], d90:[[12,1216,28,11]]},
+  {l:"Congrats on the growth at [account]! — Loryn's",
+   d30:[[9,1485,5,5]], d90:[[9,1485,5,5]]},
+  {l:"Congrats on the growth at [account]! — Texas (Jessica)",
+   d30:[[2,696,10,10]], d90:[[2,696,10,10]]},
+  {l:"Congrats on the growth at [account]! — Catherine",
+   d30:[[3,55,1,1]], d90:[[3,55,1,1]]},
+  {l:"Congrats on the growth at [account]! — Caitlin's IT",
+   d30:[[28,421,1,1]], d90:[[28,421,1,1]]},
+  {l:"Congrats on the growth at [account]! — Construction",
+   d30:[[29,109,1,1]], d90:[[29,109,1,1]]},
+  {l:"School SLP openings (contract)",
+   d30:[[20,3,0,0]], d90:[[20,65,0,0]]},
+  {l:"A 30-day turnaround story (Houston finance team)",
+   d30:[[9,53,7,1]], d90:[[9,62,8,2]]},
+  {l:"A quick way to spot hidden finance risk",
+   d30:[[19,53,4,0]], d90:[[19,56,5,0]]},
+  {l:"1 Month, 2 Hires, 0 Reporting Delays",
+   d30:[[9,56,8,0]], d90:[[9,63,8,0]]},
+  {l:"50+ school-based Special Education openings across 6 states",
+   d30:[[22,863,0,0]], d90:[[22,1363,2,2]]},
+  {l:"[first_name], can your team absorb one more workload spike?",
+   d30:[[9,150,21,0]], d90:[[9,150,21,0]]},
+  {l:"[first_name], turnover risk is operational risk",
+   d30:[[19,22,2,0],[9,151,8,0]], d90:[[19,22,2,0],[9,151,8,0]]},
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let period='30', chartSort='both', t15Sort='open', seqSort='open', myChart=null;
+
+function pct(n,d){return d>0?parseFloat((n/d*100).toFixed(1)):0;}
+function fmt(n){return n.toLocaleString();}
+
+function expandRows(per){
+  const rows=[];
+  T.forEach(t=>{
+    const ds=per==='30'?t.d30:t.d90;
+    ds.forEach(([si,s,o,r])=>{if(s>0) rows.push({l:t.l,si,s,o,r,or:pct(o,s),rr:pct(r,s)});});
+  });
+  return rows;
+}
+function aggByLabel(rows){
+  const m={};
+  rows.forEach(r=>{
+    if(!m[r.l]) m[r.l]={l:r.l,s:0,o:0,r:0};
+    m[r.l].s+=r.s; m[r.l].o+=r.o; m[r.l].r+=r.r;
+  });
+  return Object.values(m).map(d=>({...d,or:pct(d.o,d.s),rr:pct(d.r,d.s)})).filter(d=>d.o>0||d.r>0);
+}
+function sortFn(arr,s){
+  const a=[...arr];
+  if(s==='open') a.sort((x,y)=>y.or-x.or);
+  else if(s==='reply') a.sort((x,y)=>y.rr-x.rr);
+  else if(s==='sent') a.sort((x,y)=>y.s-x.s);
+  else a.sort((x,y)=>(y.or+y.rr)-(x.or+x.rr));
+  return a;
+}
+
+// ─── STATS ───────────────────────────────────────────────────────────────────
+function updateStats(){
+  const seqs=period==='30'?SEQS_30:SEQS_90;
+  const active=seqs.filter(s=>s.s>0);
+  const ts=active.reduce((a,d)=>a+d.s,0);
+  const to=active.reduce((a,d)=>a+d.o,0);
+  const tr=active.reduce((a,d)=>a+d.r,0);
+  document.getElementById('sSent').textContent=fmt(ts);
+  document.getElementById('sOpen').textContent=pct(to,ts).toFixed(1)+'%';
+  document.getElementById('sReply').textContent=pct(tr,ts).toFixed(1)+'%';
+  document.getElementById('sSeq').textContent=active.length;
+}
+
+// ─── SENDER CARDS ─────────────────────────────────────────────────────────────
+function renderSenders(){
+  const maxO=Math.max(...SENDERS.map(s=>{const d=period==='30'?s.d30:s.d90;return d.s>0?d.o/d.s*100:0;}),1);
+  const maxR=Math.max(...SENDERS.map(s=>{const d=period==='30'?s.d30:s.d90;return d.s>0?d.r/d.s*100:0;}),1);
+  document.getElementById('senderGrid').innerHTML=SENDERS.map(s=>{
+    const d=period==='30'?s.d30:s.d90;
+    const or=d.s>0?pct(d.o,d.s):0;
+    const rr=d.s>0?pct(d.r,d.s):0;
+    return `<div class="sender-card">
+      <div class="sender-name">${s.name}</div>
+      <div class="sender-email">${s.email}</div>
+      <div class="sender-metrics">
+        <div><div class="sm-label">Sent</div><div class="sm-val" style="color:var(--text)">${fmt(d.s)}</div></div>
+        <div><div class="sm-label">Opened</div><div class="sm-val" style="color:var(--navy)">${d.o}</div></div>
+        <div><div class="sm-label">Replied</div><div class="sm-val" style="color:var(--red)">${d.r}</div></div>
+      </div>
+      <div class="sbar-row">
+        <span class="sbar-label">Open</span>
+        <div class="sbar-track"><div class="sbar-fill" style="width:${Math.round(or/maxO*100)}%;background:var(--navy)"></div></div>
+        <span class="sbar-pct" style="color:${or>0?'var(--navy)':'var(--light)'}">${or>0?or.toFixed(1)+'%':'—'}</span>
+      </div>
+      <div class="sbar-row">
+        <span class="sbar-label">Reply</span>
+        <div class="sbar-track"><div class="sbar-fill" style="width:${Math.round(rr/maxR*100)}%;background:var(--red)"></div></div>
+        <span class="sbar-pct" style="color:${rr>0?'var(--red)':'var(--light)'}">${rr>0?rr.toFixed(1)+'%':'—'}</span>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('senderFooter').textContent=(period==='30'?'Last 30 days':'Last 90 days')+' · Bars normalized relative to top sender per metric.';
+}
+
+// ─── SEQUENCE TABLE ───────────────────────────────────────────────────────────
+function renderSeqTable(){
+  const raw=(period==='30'?SEQS_30:SEQS_90).filter(s=>s.s>0);
+  const data=raw.map(s=>({...s,or:pct(s.o,s.s),rr:pct(s.r,s.s)}));
+
+  let sorted=[...data];
+  if(seqSort==='open') sorted.sort((a,b)=>b.or-a.or);
+  else if(seqSort==='reply') sorted.sort((a,b)=>b.rr-a.rr);
+  else sorted.sort((a,b)=>b.s-a.s);
+
+  const maxO=Math.max(...sorted.map(d=>d.or),1);
+  const maxR=Math.max(...sorted.map(d=>d.rr),1);
+  const maxS=Math.max(...sorted.map(d=>d.s),1);
+
+  document.getElementById('seqBody').innerHTML=sorted.map((d,i)=>`
+    <tr>
+      <td><span class="seq-rank">${i+1}</span></td>
+      <td><span class="seq-name">${d.n}</span></td>
+      <td class="seq-num">${fmt(d.s)}</td>
+      <td class="seq-num">${d.o}</td>
+      <td class="seq-num">${d.r}</td>
+      <td class="pct-cell">
+        <div class="pct-wrap">
+          <div class="pct-bar-track"><div class="pct-bar-fill" style="width:${Math.round(d.or/maxO*100)}%;background:var(--navy)"></div></div>
+          <span class="pct-val" style="color:${d.or>0?'var(--navy)':'var(--light)'}">${d.or>0?d.or.toFixed(1)+'%':'—'}</span>
+        </div>
+      </td>
+      <td class="pct-cell">
+        <div class="pct-wrap">
+          <div class="pct-bar-track"><div class="pct-bar-fill" style="width:${Math.round(d.rr/maxR*100)}%;background:var(--red)"></div></div>
+          <span class="pct-val" style="color:${d.rr>0?'var(--red)':'var(--light)'}">${d.rr>0?d.rr.toFixed(1)+'%':'—'}</span>
+        </div>
+      </td>
+    </tr>`).join('');
+
+  document.getElementById('seqFooter').textContent=(period==='30'?'Last 30 days':'Last 90 days')+' · Sequences with 0 emails sent excluded · Bars normalized within period.';
+}
+
+// ─── TEMPLATE CHART ───────────────────────────────────────────────────────────
+function renderChart(rows){
+  const agg=sortFn(aggByLabel(rows),chartSort);
+  const h=Math.max(400,agg.length*44+80);
+  document.getElementById('chartWrap').style.height=h+'px';
+  if(myChart) myChart.destroy();
+  myChart=new Chart(document.getElementById('eChart'),{
+    type:'bar',
+    data:{
+      labels:agg.map(d=>d.l),
+      datasets:[
+        {label:'% opened',data:agg.map(d=>d.or),backgroundColor:'#1B3A6B',borderRadius:3,borderSkipped:false,
+         datalabels:{formatter:v=>v>0?v.toFixed(1)+'%':'',anchor:'end',align:'end',clip:false,color:'#1B3A6B',font:{size:10,weight:'600',family:'DM Mono'},padding:{left:4}}},
+        {label:'% replied',data:agg.map(d=>d.rr),backgroundColor:'#C8372D',borderRadius:3,borderSkipped:false,
+         datalabels:{formatter:v=>v>0?v.toFixed(1)+'%':'',anchor:'end',align:'end',clip:false,color:'#C8372D',font:{size:10,weight:'600',family:'DM Mono'},padding:{left:4}}}
+      ]
+    },
+    options:{
+      indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      layout:{padding:{right:58,top:4,bottom:4}},animation:{duration:280},
+      plugins:{legend:{display:false},datalabels:{},
+        tooltip:{backgroundColor:'#1B3A6B',borderColor:'rgba(27,58,107,.3)',borderWidth:1,
+          titleColor:'#fff',bodyColor:'rgba(255,255,255,.75)',
+          titleFont:{family:'Inter',size:12,weight:'600'},bodyFont:{family:'DM Mono',size:11},
+          callbacks:{afterBody:items=>{const d=agg[items[0].dataIndex];return[`Sent: ${fmt(d.s)}`,`Opened: ${d.o}`,`Replied: ${d.r}`];}}}},
+      scales:{
+        x:{beginAtZero:true,ticks:{callback:v=>v+'%',font:{size:11,family:'DM Mono'},color:'#9aa3b2'},grid:{color:'rgba(0,0,0,0.05)'},border:{color:'rgba(0,0,0,0.08)'}},
+        y:{ticks:{font:{size:11,family:'Inter'},color:'#4a5568'},grid:{display:false},border:{color:'rgba(0,0,0,0.08)'}}
+      }
+    }
+  });
+  const lbl=period==='30'?'Last 30 days':'Last 90 days';
+  const s=chartSort==='both'?'open + reply rate':chartSort==='open'?'open rate':'reply rate';
+  document.getElementById('cfooter').textContent=`${lbl} · Sorted by ${s} · Aggregated across sequences · 0-open templates excluded.`;
+}
+
+// ─── TOP 15 ───────────────────────────────────────────────────────────────────
+function renderTop15(rows){
+  const sorted=sortFn(rows.filter(d=>d.o>0||d.r>0),t15Sort).slice(0,15);
+  const mo=Math.max(...sorted.map(d=>d.or),1);
+  const mr=Math.max(...sorted.map(d=>d.rr),1);
+  document.getElementById('t15body').innerHTML=sorted.map((d,i)=>`
+    <tr>
+      <td><span class="rnum">${i+1}</span></td>
+      <td><div class="subj">${d.l}</div></td>
+      <td><span class="sbadge s${d.si}">${SEQ[d.si]||'—'}</span></td>
+      <td style="text-align:right;font-family:'DM Mono',monospace;font-size:11.5px;color:var(--muted)">${fmt(d.s)}</td>
+      <td>
+        <div class="bar-row">
+          <div class="bar-track"><div class="bar-fill-t" style="width:${Math.round(d.or/mo*100)}%;background:var(--navy)"></div></div>
+          <span class="mval" style="color:${d.or>0?'var(--navy)':'var(--light)'};min-width:42px;text-align:right">${d.or>0?d.or.toFixed(1)+'%':'—'}</span>
+        </div>
+      </td>
+      <td>
+        <div class="bar-row">
+          <div class="bar-track"><div class="bar-fill-t" style="width:${Math.round(d.rr/mr*100)}%;background:var(--red)"></div></div>
+          <span class="mval" style="color:${d.rr>0?'var(--red)':'var(--light)'};min-width:42px;text-align:right">${d.rr>0?d.rr.toFixed(1)+'%':'—'}</span>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+// ─── CONTROLS ────────────────────────────────────────────────────────────────
+function setPeriod(p){
+  period=p;
+  document.getElementById('btn30').className='period-btn'+(p==='30'?' active':'');
+  document.getElementById('btn90').className='period-btn'+(p==='90'?' active':'');
+  refresh();
+}
+function setCS(s){
+  chartSort=s;
+  ['csB','csO','csR'].forEach(id=>document.getElementById(id).className='spill');
+  document.getElementById({both:'csB',open:'csO',reply:'csR'}[s]).className='spill '+(s==='both'?'ab':s==='open'?'ao':'ar');
+  renderChart(expandRows(period));
+}
+function setT15(s){
+  t15Sort=s;
+  document.getElementById('t15O').className='spill'+(s==='open'?' ao':'');
+  document.getElementById('t15R').className='spill'+(s==='reply'?' ar':'');
+  document.getElementById('t15B').className='spill'+(s==='both'?' ab':'');
+  renderTop15(expandRows(period));
+}
+function setSeqSort(s){
+  seqSort=s;
+  document.getElementById('sqO').className='spill'+(s==='open'?' ao':'');
+  document.getElementById('sqR').className='spill'+(s==='reply'?' ar':'');
+  document.getElementById('sqS').className='spill'+(s==='sent'?' ao':'');
+  renderSeqTable();
+}
+
+function refresh(){
+  const rows=expandRows(period);
+  updateStats();
+  renderSenders();
+  renderSeqTable();
+  renderChart(rows);
+  renderTop15(rows);
+}
+
+document.getElementById('hdate').textContent='Data as of '+new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+
+// ─── HMG DATA ────────────────────────────────────────────────────────────────
+// {HMG} Blogs 30d: 835 sent, 81 opened | {HMG} Blogs B 30d: 217 sent, 18 opened
+// Combined: 1052 sent, 1042 delivered (99%), 99 opened (≈10% approx), 10 clicked (~1%), 2 replied, 2 unsubscribed
+const HMG_OUTCOME_LABELS  = ['# Emails sent','# Emails delivered','# Emails opened','# Emails clicked','# Emails replied','# Emails unsubscribed'];
+const HMG_OUTCOME_PCTS    = ['100%','99%','~10%','~1%','0.19%','0.19%'];
+const HMG_OUTCOME_COUNTS  = [1052, 1042, 99, 10, 2, 2];
+// Heights as % of 100 scale — sent/delivered are full, opened=10, clicked=1, rest tiny
+const HMG_OUTCOME_HEIGHTS = [100, 99, 10, 1, 0.2, 0.2];
+
+const HMG_TREND = [
+  {m:'Dec 2025', sent:487,  opened:29, clicked:6,  replied:1},
+  {m:'Jan 2026', sent:952,  opened:86, clicked:9,  replied:3},
+  {m:'Feb 2026', sent:1039, opened:96, clicked:17, replied:3},
+  {m:'Mar 2026', sent:517,  opened:54, clicked:6,  replied:1},
+];
+
+let hmgOpen=false, hmgTrendChart=null;
+
+function toggleHMG(){
+  hmgOpen=!hmgOpen;
+  const btn=document.getElementById('hmgToggleBtn');
+  const sec=document.getElementById('hmgSection');
+  btn.classList.toggle('open',hmgOpen);
+  sec.classList.toggle('visible',hmgOpen);
+  if(hmgOpen && !hmgTrendChart){
+    renderHMGTrend();
+  }
+}
+
+function renderHMGTrend(){
+  const labels = HMG_TREND.map(d=>d.m);
+  const openR  = HMG_TREND.map(d=>parseFloat((d.opened/d.sent*100).toFixed(2)));
+  const clickR = HMG_TREND.map(d=>parseFloat((d.clicked/d.sent*100).toFixed(2)));
+  const replyR = HMG_TREND.map(d=>parseFloat((d.replied/d.sent*100).toFixed(2)));
+
+  const ctx=document.getElementById('hmgTrendChart');
+  if(hmgTrendChart) hmgTrendChart.destroy();
+
+  hmgTrendChart=new Chart(ctx,{
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        {
+          label:'Open rate',
+          data:openR,
+          borderColor:'rgba(100,149,210,0.85)',
+          backgroundColor:'rgba(100,149,210,0.10)',
+          borderWidth:1.5,
+          tension:0.35,
+          pointRadius:4,
+          pointBackgroundColor:'rgba(100,149,210,1)',
+          pointBorderColor:'rgba(100,149,210,1)',
+          pointBorderWidth:0,
+          fill:true,
+        },
+        {
+          label:'Click rate',
+          data:clickR,
+          borderColor:'rgba(32,178,140,0.8)',
+          backgroundColor:'rgba(32,178,140,0.07)',
+          borderWidth:1.5,
+          tension:0.35,
+          pointRadius:4,
+          pointBackgroundColor:'rgba(32,178,140,1)',
+          pointBorderColor:'rgba(32,178,140,1)',
+          pointBorderWidth:0,
+          fill:true,
+        },
+        {
+          label:'Reply rate',
+          data:replyR,
+          borderColor:'rgba(27,58,107,0.7)',
+          backgroundColor:'rgba(27,58,107,0.05)',
+          borderWidth:1.5,
+          tension:0.35,
+          pointRadius:4,
+          pointBackgroundColor:'rgba(27,58,107,0.9)',
+          pointBorderColor:'rgba(27,58,107,0.9)',
+          pointBorderWidth:0,
+          fill:true,
+        },
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{display:false},
+        datalabels:{display:false},
+        tooltip:{
+          backgroundColor:'#fff',
+          borderColor:'rgba(0,0,0,0.07)', borderWidth:1,
+          titleColor:'#1a2332', bodyColor:'#6b7a94',
+          titleFont:{family:'Inter',size:12,weight:'600'},
+          bodyFont:{family:'DM Mono',size:11},
+          padding:12,
+          callbacks:{
+            label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}%`
+          }
+        }
+      },
+      scales:{
+        x:{
+          grid:{color:'rgba(0,0,0,0.04)', drawBorder:false},
+          border:{display:false},
+          ticks:{font:{size:11,family:'DM Mono'},color:'#b0b8c8'}
+        },
+        y:{
+          beginAtZero:true,
+          grid:{color:'rgba(0,0,0,0.04)', drawBorder:false},
+          border:{display:false},
+          ticks:{callback:v=>v+'%', font:{size:11,family:'DM Mono'},color:'#b0b8c8'}
+        }
+      },
+      layout:{padding:{top:8, right:16, bottom:4}}
+    }
+  });
+}
+
+refresh();
+</script>
+</body>
+</html>
